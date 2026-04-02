@@ -1,0 +1,524 @@
+/* =============================================
+   STYLE.CSS — Attention Drift Detector
+   Dark glassmorphism theme
+   ============================================= */
+
+/* ---- RESET ---- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+/*
+  * selector → selects EVERY element on the page.
+  margin: 0 → Remove default browser spacing around elements.
+  padding: 0 → Remove default browser inner spacing.
+  box-sizing: border-box → Width/height includes padding and border.
+  Example: if div is width:200px with padding:20px, total stays 200px.
+  Without border-box, it would be 200+20+20 = 240px (unexpected!).
+*/
+
+/* ---- CSS VARIABLES ---- */
+:root {
+  --bg: #0a0a0f;
+  --surface: rgba(255,255,255,0.05);
+  --border: rgba(255,255,255,0.1);
+  --accent: #6c63ff;
+  --accent2: #00d4aa;
+  --danger: #ff4757;
+  --warning: #ffa502;
+  --text: #e8e8f0;
+  --text-muted: #888888;
+}
+/*
+  :root → The root HTML element. CSS variables defined here are global.
+  --bg, --accent etc. → Custom properties (CSS variables).
+  Usage: color: var(--accent); 
+  Benefits: Change one value, updates everywhere. Easy theming.
+  --bg: Very dark navy-black background.
+  --surface: Semi-transparent white (5% opacity) for cards.
+  --border: Subtle white border (10% opacity).
+  --accent: Purple (#6c63ff) for highlights.
+  --accent2: Teal (#00d4aa) for secondary highlights.
+  --danger: Red for alert/error states.
+  --warning: Orange for warnings.
+*/
+
+/* ---- BASE BODY ---- */
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  min-height: 100vh;
+}
+/*
+  background → Sets page background to our dark color.
+  color → Default text color for the whole page.
+  font-family → Font stack. Browser tries Segoe UI first (Windows),
+                falls back to Tahoma, Geneva, Verdana, then generic sans-serif.
+  min-height: 100vh → Page is at least full viewport height.
+                       vh = viewport height unit (100vh = full screen height).
+*/
+
+/* ---- MAIN WRAPPER ---- */
+.app {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px;
+}
+/*
+  max-width: 1100px → Content never wider than 1100px (prevents stretching on big screens).
+  margin: 0 auto → 0 top/bottom margin, auto left/right = centers the div horizontally.
+  padding: 20px → 20px space inside all 4 sides (breathing room from edges).
+*/
+
+/* ---- HEADER ---- */
+header {
+  text-align: center;
+  padding: 30px 0 20px;
+}
+/*
+  text-align: center → Centers all text inside header.
+  padding: 30px 0 20px → 30px top, 0 left/right, 20px bottom.
+*/
+
+header h1 {
+  font-size: 2.2rem;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+/*
+  font-size: 2.2rem → rem = relative to root font size (usually 16px), so 2.2 × 16 = 35.2px.
+  background: linear-gradient → Creates purple-to-teal diagonal gradient.
+  135deg → Angle of gradient (top-left to bottom-right).
+  -webkit-background-clip: text → Clips background to text shape only (Chrome/Safari need -webkit- prefix).
+  -webkit-text-fill-color: transparent → Makes actual text transparent so gradient shows through.
+  background-clip: text → Standard (non-prefixed) version.
+  Together these create the gradient text effect.
+*/
+
+header p {
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+/* Subtitle text in muted gray, 8px space above it. */
+
+/* ---- TABS NAVIGATION ---- */
+.tabs {
+  display: flex;
+  gap: 10px;
+  margin: 20px 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+}
+/*
+  display: flex → Flexbox layout. Children (buttons) align in a row.
+  gap: 10px → 10px space between each tab button.
+  border-bottom → Thin line below the tabs (like an underline).
+  padding-bottom: 10px → Space between buttons and the line.
+*/
+
+.tab {
+  padding: 10px 24px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.3s;
+  font-size: 0.9rem;
+}
+/*
+  padding: 10px 24px → 10px top/bottom, 24px left/right (wider than tall).
+  border-radius: 8px → Rounded corners (8px radius).
+  background: var(--surface) → Semi-transparent dark card look.
+  cursor: pointer → Shows hand cursor on hover (signals clickable).
+  transition: all 0.3s → Smoothly animates ALL property changes over 0.3 seconds.
+                          Makes hover effects smooth.
+*/
+
+.tab.active,
+.tab:hover {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+/*
+  .tab.active → Element has BOTH class 'tab' AND class 'active'.
+  .tab:hover → When mouse is over a tab button.
+  Both get same styling: purple background, white text, purple border.
+*/
+
+/* ---- TAB CONTENT ---- */
+.tab-content {
+  display: none;
+}
+/*
+  All tab content hidden by default.
+  display: none = completely removes from layout (invisible AND takes no space).
+*/
+
+.tab-content.active {
+  display: block;
+}
+/*
+  Only the tab with 'active' class is visible.
+  JS adds/removes 'active' class when tabs are clicked.
+*/
+
+/* ---- MAIN TWO-COLUMN LAYOUT ---- */
+.main-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+/*
+  display: grid → CSS Grid layout.
+  grid-template-columns: 1fr 1fr → Two equal columns.
+  1fr = 1 fraction of available space. Two 1fr = each gets 50%.
+  gap: 20px → 20px space between columns.
+  margin-bottom → Space below this section before alert feed.
+*/
+
+@media (max-width: 768px) {
+  .main-layout {
+    grid-template-columns: 1fr;
+  }
+}
+/*
+  @media → Media query. Only applies this CSS when condition is true.
+  max-width: 768px → Applies when screen is 768px or narrower (mobile/tablet).
+  grid-template-columns: 1fr → Collapse to single column on small screens.
+  This is Responsive Design.
+*/
+
+/* ---- CAMERA SECTION ---- */
+.camera-section {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+/*
+  flex-direction: column → Stack children vertically (video wrapper, then buttons).
+  gap: 15px → Space between video and buttons.
+*/
+
+.video-wrapper {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #111;
+  border: 1px solid var(--border);
+  aspect-ratio: 4/3;
+}
+/*
+  position: relative → Makes this the positioning context for absolute children.
+  The video and canvas inside use position:absolute relative to this div.
+  border-radius: 16px → Rounded corners for the camera box.
+  overflow: hidden → Clips children to rounded corners (so video corners are also rounded).
+  aspect-ratio: 4/3 → Maintains 4:3 ratio regardless of width (standard webcam ratio).
+*/
+
+#video,
+#canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/*
+  Both video and canvas fill the wrapper completely.
+  position: absolute → Positioned relative to .video-wrapper.
+  top:0, left:0 → Anchored to top-left corner.
+  width/height: 100% → Fill wrapper completely.
+  object-fit: cover → Video fills space, crops if needed (no black bars).
+*/
+
+#canvas {
+  z-index: 2;
+}
+/*
+  z-index controls stacking order. Higher = on top.
+  Canvas (z-index:2) draws ON TOP of video (default z-index:0).
+  This lets us draw landmarks visually over the webcam feed.
+*/
+
+.status-overlay {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  z-index: 3;
+  background: rgba(0,0,0,0.6);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+}
+/*
+  position:absolute, bottom:10px, left:10px → Floating label, bottom-left of video.
+  z-index: 3 → Above canvas (z-index:2).
+  background: rgba(0,0,0,0.6) → Semi-transparent black background (60% opacity).
+  border-radius: 20px → Pill/capsule shape.
+*/
+
+.status-overlay.active {
+  color: var(--accent2);
+}
+/* When session is live, status text turns teal green. */
+
+/* ---- CONTROL BUTTONS ---- */
+.controls {
+  display: flex;
+  gap: 12px;
+}
+/* Buttons side by side with gap. */
+
+.btn {
+  flex: 1;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s;
+}
+/*
+  flex: 1 → Each button takes equal width (since parent is flex container).
+  border: none → Remove default button border.
+  font-weight: 600 → Semi-bold text.
+*/
+
+.btn-start {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: white;
+}
+/* Start button: purple-to-teal gradient. */
+
+.btn-start:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+/*
+  opacity: 0.9 → Slightly fades on hover.
+  transform: translateY(-1px) → Moves button 1px up (subtle lift effect).
+  Combined with transition: all 0.3s from .btn → smooth animation.
+*/
+
+.btn-start:disabled,
+.btn-end:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+/*
+  :disabled → Applies when button has 'disabled' HTML attribute.
+  opacity: 0.4 → Washed out to show it's not clickable.
+  cursor: not-allowed → Shows 🚫 cursor.
+  transform: none → Overrides hover lift effect (disabled shouldn't lift).
+*/
+
+.btn-end {
+  background: var(--danger);
+  color: white;
+}
+/* End button: solid red. */
+
+.btn-end:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+/* ---- STATS CARDS ---- */
+.stats-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+/* 2×2 grid of stat cards. */
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  backdrop-filter: blur(10px);
+  transition: transform 0.3s;
+}
+/*
+  backdrop-filter: blur(10px) → Glassmorphism effect!
+  Blurs whatever is BEHIND the element (the dark background).
+  Creates frosted glass appearance.
+  Only works if element has some transparency (var(--surface) = 5% white).
+*/
+
+.stat-card:hover {
+  transform: translateY(-2px);
+}
+/* Cards lift up 2px on hover — subtle interactive feel. */
+
+.stat-icon { font-size: 2rem; margin-bottom: 10px; }
+.stat-value { font-size: 2rem; font-weight: 700; color: var(--accent); }
+/* Value (number) is big and purple. */
+.stat-label { color: var(--text-muted); font-size: 0.85rem; margin-top: 4px; }
+
+/* ---- ALERT FEED ---- */
+.alert-feed {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.alert-feed h3 {
+  margin-bottom: 15px;
+}
+
+#alertFeed {
+  max-height: 200px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/*
+  max-height: 200px → Feed won't grow beyond 200px.
+  overflow-y: auto → If content exceeds 200px, show a scrollbar.
+  flex-direction: column → Stack alert items vertically.
+*/
+
+.alert-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  animation: slideIn 0.3s ease;
+}
+/*
+  display: flex → Message and timestamp side by side.
+  align-items: center → Vertically centered within the row.
+  animation: slideIn 0.3s → Plays slideIn animation when element is created.
+*/
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+/*
+  @keyframes defines a CSS animation.
+  'from' → starting state (invisible, 10px to the left).
+  'to' → ending state (visible, in normal position).
+  Creates a slide-in from left effect for new alerts.
+*/
+
+.alert-item.gaze {
+  background: rgba(255, 165, 2, 0.15);
+  border-left: 3px solid var(--warning);
+}
+/* Gaze alerts: orange tint with orange left border. */
+
+.alert-item.head {
+  background: rgba(255, 71, 87, 0.15);
+  border-left: 3px solid var(--danger);
+}
+/* Head alerts: red tint with red left border. */
+
+.alert-item.blink {
+  background: rgba(108, 99, 255, 0.15);
+  border-left: 3px solid var(--accent);
+}
+/* Blink alerts: purple tint with purple left border. */
+
+.alert-time {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  margin-left: auto;
+}
+/*
+  margin-left: auto → Pushes timestamp to the far right within the flex row.
+  This is the classic flexbox "push to end" trick.
+*/
+
+/* ---- HISTORY & ALERTS TABS ---- */
+#historyList, #allAlerts {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.history-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.history-card h4 { color: var(--accent); margin-bottom: 10px; }
+
+.history-stats {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+/*
+  flex-wrap: wrap → If stats don't fit on one line, they wrap to next line.
+  Prevents overflow on small screens.
+*/
+
+.history-stat { font-size: 0.9rem; color: var(--text-muted); }
+.history-stat span { color: var(--text); font-weight: 600; }
+/* The label is muted, the value is bright white and bold. */
+
+/* ---- TOAST ---- */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  background: var(--danger);
+  color: white;
+  padding: 14px 20px;
+  border-radius: 12px;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.3s;
+  z-index: 1000;
+  max-width: 300px;
+}
+/*
+  position: fixed → Stays in same position even when you scroll.
+  bottom:30px, right:30px → Bottom-right corner of viewport.
+  opacity: 0 → Invisible by default.
+  transform: translateY(20px) → 20px below final position (for slide-up animation).
+  z-index: 1000 → Above everything else on the page.
+*/
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+/*
+  JS adds 'show' class to trigger this.
+  opacity:1 → Fully visible.
+  translateY(0) → Normal position.
+  Combined with transition: all 0.3s → Smooth slide-up fade-in.
+*/
+
+/* ---- CUSTOM SCROLLBAR ---- */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+/*
+  ::-webkit-scrollbar → Custom scrollbar styling (Chrome, Edge, Safari).
+  width: 6px → Thin scrollbar.
+  track → The background rail of the scrollbar.
+  thumb → The draggable scroll indicator.
+*/

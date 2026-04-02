@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<!--
+  DOCTYPE html → Tells the browser this is an HTML5 document.
+  Without this, browser goes into "quirks mode" and renders incorrectly.
+-->
+<html lang="en">
+<!--
+  lang="en" → Tells browser and screen readers the page is in English.
+  Helps accessibility and SEO.
+-->
+<head>
+  <meta charset="UTF-8" />
+  <!--
+    charset="UTF-8" → Character encoding.
+    UTF-8 supports all characters including emojis, Indian scripts, etc.
+    Without this, special characters may show as garbage.
+  -->
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <!--
+    viewport meta tag → Makes the page responsive on mobile.
+    width=device-width → Page width = device screen width.
+    initial-scale=1.0 → No initial zoom.
+  -->
+
+  <title>Attention Drift Detector</title>
+  <!-- Title shown in browser tab -->
+
+  <link rel="stylesheet" href="style.css" />
+  <!--
+    Links our CSS file.
+    rel="stylesheet" → Tells browser this is a CSS file.
+    href="style.css" → Path to our CSS (same folder).
+  -->
+</head>
+
+<body>
+  <!-- Everything visible on page goes inside body -->
+
+  <div class="app">
+    <!--
+      div = division/container element.
+      class="app" → We target this in CSS with .app
+      This is our main wrapper that centers content.
+    -->
+
+    <!-- ====== HEADER ====== -->
+    <header>
+      <h1>🧠 Attention Drift Detector</h1>
+      <!-- h1 = biggest heading. Use only one h1 per page (SEO rule). -->
+      <p>AI-powered real-time attention monitoring</p>
+      <!-- p = paragraph. Subtitle text. -->
+    </header>
+
+    <!-- ====== NAVIGATION TABS ====== -->
+    <nav class="tabs">
+      <!--
+        nav = semantic HTML5 navigation element.
+        Better than div for navigation — tells browser/screen readers
+        this is navigation. Good for accessibility and SEO.
+      -->
+      <button class="tab active" onclick="showTab('monitor', event)">📹 Monitor</button>
+      <!--
+        button → Clickable button.
+        class="tab active" → styled as tab, 'active' highlights it.
+        onclick="showTab('monitor', event)" → calls our JS function
+        when clicked, passing tab name and click event.
+      -->
+      <button class="tab" onclick="showTab('history', event)">📋 History</button>
+      <button class="tab" onclick="showTab('alerts', event)">🔔 Alerts</button>
+    </nav>
+
+    <!-- ====== MONITOR TAB ====== -->
+    <div id="monitor" class="tab-content active">
+      <!--
+        id="monitor" → Unique ID. Used by JS to show/hide this tab.
+        class="tab-content active" → 'active' class makes it visible (display:block in CSS).
+        Only one tab is active at a time.
+      -->
+
+      <div class="main-layout">
+        <!-- CSS Grid container — splits into camera section and stats side by side -->
+
+        <!-- ---- CAMERA SECTION ---- -->
+        <div class="camera-section">
+
+          <div class="video-wrapper">
+            <!--
+              This div wraps the video and canvas together.
+              Position: relative → so canvas can be absolutely positioned on top of video.
+            -->
+
+            <video id="video" autoplay playsinline muted></video>
+            <!--
+              video element → Displays webcam stream.
+              id="video" → Referenced in JS as document.getElementById('video').
+              autoplay → Video plays immediately when stream is attached.
+              playsinline → Prevents fullscreen on iOS Safari.
+              muted → Required by many browsers to allow autoplay.
+            -->
+
+            <canvas id="canvas"></canvas>
+            <!--
+              canvas → A drawing surface.
+              We draw face landmarks (dots) on top of the video here.
+              Positioned absolutely over the video (CSS does this).
+              id="canvas" → Referenced in JS.
+            -->
+
+            <div id="status-overlay" class="status-overlay">
+              <span id="status-text">Camera Off</span>
+              <!--
+                Floating label bottom-left of video.
+                Shows "Camera Off", "Initializing...", or "● Live".
+              -->
+            </div>
+          </div>
+
+          <!-- Start/End Buttons -->
+          <div class="controls">
+            <button id="startBtn" class="btn btn-start" onclick="startSession()">▶ Start</button>
+            <!--
+              id="startBtn" → We disable this button in JS when session starts.
+              onclick="startSession()" → Calls our main start function.
+            -->
+            <button id="endBtn" class="btn btn-end" onclick="endSession()" disabled>⏹ End</button>
+            <!--
+              disabled → This attribute makes the button unclickable by default.
+              We enable it in JS when session starts.
+            -->
+          </div>
+        </div>
+
+        <!-- ---- STATS CARDS ---- -->
+        <div class="stats-section">
+          <!-- 4 cards in a 2x2 grid (CSS handles layout) -->
+
+          <div class="stat-card">
+            <div class="stat-icon">👁️</div>
+            <div class="stat-value" id="blinkCount">0</div>
+            <!-- id="blinkCount" → JS updates this number every time a blink is detected -->
+            <div class="stat-label">Blinks</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">👀</div>
+            <div class="stat-value" id="gazeAlerts">0</div>
+            <div class="stat-label">Gaze Alerts</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">🔄</div>
+            <div class="stat-value" id="headAlerts">0</div>
+            <div class="stat-label">Head Alerts</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">⏱️</div>
+            <div class="stat-value" id="sessionTime">00:00</div>
+            <!-- JS updates this every second with elapsed MM:SS -->
+            <div class="stat-label">Session Time</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---- LIVE ALERT FEED ---- -->
+      <div class="alert-feed">
+        <h3>📢 Live Alerts</h3>
+        <div id="alertFeed"></div>
+        <!-- alertFeed is empty div. JS dynamically adds alert items here. -->
+      </div>
+    </div>
+
+    <!-- ====== HISTORY TAB ====== -->
+    <div id="history" class="tab-content">
+      <!-- Hidden by default (no 'active' class). Shown when History tab clicked. -->
+      <h2>📋 Session History</h2>
+      <div id="historyList"></div>
+      <!-- JS populates this with cards for each past session from localStorage -->
+    </div>
+
+    <!-- ====== ALERTS TAB ====== -->
+    <div id="alerts" class="tab-content">
+      <h2>🔔 All Alerts</h2>
+      <div id="allAlerts"></div>
+      <!-- JS populates this with every alert from all sessions -->
+    </div>
+
+  </div><!-- end .app -->
+
+  <!-- ====== TOAST NOTIFICATION ====== -->
+  <div id="toast" class="toast"></div>
+  <!--
+    Toast = small popup notification that appears briefly.
+    Fixed position bottom-right (CSS).
+    JS adds 'show' class to make it visible, removes after 2.5 seconds.
+  -->
+
+  <!-- ====== MEDIAPIPE SCRIPTS ====== -->
+  <!--
+    These two scripts load Google's MediaPipe library from CDN.
+    CDN = Content Delivery Network. Files hosted on internet, no install needed.
+    crossorigin="anonymous" → Allows loading from different domain safely (CORS).
+    Scripts go at BOTTOM of body (before closing body tag) so HTML loads first.
+  -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <!--
+    camera_utils.js → MediaPipe's Camera helper class.
+    Makes it easy to grab video frames and send to FaceMesh.
+  -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+  <!--
+    face_mesh.js → The core AI model.
+    Detects 478 facial landmarks (points) in real-time.
+  -->
+
+  <script src="app.js"></script>
+  <!-- Our main JavaScript file. MUST come AFTER MediaPipe scripts. -->
+</body>
+</html>
